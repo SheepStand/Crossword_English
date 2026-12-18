@@ -1,5 +1,5 @@
-import 'package:crossword_flutter/settings_page.dart';
-import 'package:crossword_flutter/words_page.dart';
+import 'package:crossword_english/settings_page.dart';
+import 'package:crossword_english/words_page.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

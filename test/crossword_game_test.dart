@@ -1,4 +1,4 @@
-import 'package:crossword_flutter/crossword_game.dart';
+import 'package:crossword_english/crossword_game.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

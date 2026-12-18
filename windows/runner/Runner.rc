@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "sheepstand.github.io" "\0"
-            VALUE "FileDescription", "crossword_flutter" "\0"
+            VALUE "FileDescription", "Crossword English" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "crossword_flutter" "\0"
+            VALUE "InternalName", "crossword_english" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2027 sheepstand.github.io" "\0"
-            VALUE "OriginalFilename", "crossword_flutter.exe" "\0"
-            VALUE "ProductName", "crossword_flutter" "\0"
+            VALUE "OriginalFilename", "crossword_english.exe" "\0"
+            VALUE "ProductName", "Crossword English" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -1,7 +1,7 @@
 import 'dart:ui' show AppExitResponse;
 import 'dart:convert';
 
-import 'package:crossword_flutter/main.dart';
+import 'package:crossword_english/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
