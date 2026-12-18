@@ -983,6 +983,35 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 14),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _t('About', '关于'),
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: 12),
+                              _settingField(
+                                label: _t('Developers', '开发者'),
+                                child: Text(
+                                  _t(
+                                    'code by SheepStand and Github Copilot, audio by Phonon, word list by Doubao',
+                                    '代码由SheepStand与Github Copilot编写，单词读音由Phonon模型生成，单词表由Doubao生成',
+                                  ),
+                                ),
+                              ),
+                              _settingField(
+                                label: _t('License', '许可证'),
+                                child: const Text('GNU GPLv3'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       if (_status.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         Text(

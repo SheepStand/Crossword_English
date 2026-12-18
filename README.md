@@ -4,6 +4,16 @@
 
 应用还包含中文释义、可搜索的词汇表、明亮/深色/跟随系统主题、自定义主题色、本地保存/加载以及数据备份导入/导出。
 
+## 下载
+
+可以直接从本项目的 GitHub Release 页面下载已构建好的 Android 或 macOS 安装包。
+
+**macOS 用户请特别注意：** 下载 macOS 版压缩包后，先将压缩包解压，再将解压后的 `Crossword English.app` 拖到 macOS 的 `Applications` 文件夹，然后在终端运行：
+
+```sh
+xattr -c /Applications/Crossword\ English.app
+```
+
 ## 功能
 
 - 生成包含最多 12 个单词的 31×31 填字游戏
@@ -91,6 +101,12 @@ flutter build macos --release
 build/macos/Build/Products/Release/
 ```
 
+构建完成后，将 `Crossword English.app` 拖入 macOS 的“应用程序”文件夹。拖入后，在终端运行：
+
+```sh
+xattr -c /Applications/Crossword\ English.app
+```
+
 macOS Bundle Identifier：
 
 ```text
@@ -103,6 +119,9 @@ io.github.sheepstand.crossword-english
 
 词汇和发音资源位于 `assets/`。公开发布前，请确认词汇数据和所有音频文件的来源许可允许再分发。不得在未确认第三方资源许可的情况下公开发布。
 
+- 开发者：代码由 SheepStand 与 Github Copilot 编写，单词读音由 Phonon 模型生成，单词表由 Doubao 生成
+- 许可证：GNU GPLv3
+
 ---
 
 # Crossword English
@@ -110,6 +129,16 @@ io.github.sheepstand.crossword-english
 A Flutter app for practicing English vocabulary through generated crossword puzzles. It includes a bundled vocabulary of 7,061 words, organized into primary, junior high, senior high, CET4, and CET6 levels. Players can use across and down clues, reveal answers, choose American or British spelling and audio, and track learning progress.
 
 The app also includes Chinese translations, a searchable word list, customizable themes, local save/load, and backup import/export.
+
+## Download
+
+You can download prebuilt Android or macOS packages directly from this project's GitHub Releases page.
+
+**macOS users:** After downloading the macOS archive, extract it first. Drag the extracted `Crossword English.app` into the macOS `Applications` folder, then run this command in Terminal:
+
+```sh
+xattr -c /Applications/Crossword\ English.app
+```
 
 ## Features
 
@@ -147,7 +176,7 @@ flutter analyze
 flutter test
 ```
 
-## Android release
+## Android release build
 
 The Android release build requires Android Studio or an installed Android SDK and JDK 17.
 
@@ -184,7 +213,7 @@ io.github.sheepstand.crossword_english
 Back up the upload keystore securely. Losing it may prevent future releases
 from being signed with the same Android application identity.
 
-## macOS release
+## macOS release build
 
 The macOS build requires macOS, Xcode, and Xcode Command Line Tools. Apple Developer signing is also required for App Store, notarized, or other distributed builds.
 
@@ -198,6 +227,13 @@ Output:
 
 ```text
 build/macos/Build/Products/Release/
+```
+
+After building, drag `Crossword English.app` into the macOS Applications folder.
+Then run this command in Terminal:
+
+```sh
+xattr -c /Applications/Crossword\ English.app
 ```
 
 macOS bundle identifier:
@@ -215,3 +251,6 @@ The bundled word list and pronunciation audio are under `assets/`. Verify the
 applicable source and redistribution licenses for the vocabulary data and all
 audio files before public distribution. Third-party assets must not be
 published until their licensing permits redistribution.
+
+- Developers: code by SheepStand and Github Copilot, audio by Phonon, word list by Doubao
+- License: GNU GPLv3

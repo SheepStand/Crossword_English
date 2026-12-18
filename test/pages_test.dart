@@ -158,7 +158,6 @@ void main() {
           .value,
       isFalse,
     );
-
     await tester.ensureVisible(find.text('重置设置和学习进度'));
     await tester.tap(find.text('重置设置和学习进度'));
     await tester.pumpAndSettle();
