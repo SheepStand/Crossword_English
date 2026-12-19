@@ -121,7 +121,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   String _t(String english, String chinese) => _isChinese ? chinese : english;
 
+  // Keep persisted string values separate from Flutter's ThemeMode enum.
   ThemeMode _toThemeMode(String value) => switch (value) {
+    'light' => ThemeMode.light,
     'dark' => ThemeMode.dark,
     'system' => ThemeMode.system,
     _ => ThemeMode.system,
@@ -156,6 +158,7 @@ class _SettingsPageState extends State<SettingsPage> {
       _isError = !saved;
     });
     if (saved) {
+      // Apply appearance changes to the root MaterialApp while this page is open.
       widget.onThemeChanged(_toThemeMode(_theme));
       widget.onAccentColorChanged(_toColor(_accentColor));
     }

@@ -118,6 +118,35 @@ void main() {
     );
   });
 
+  testWidgets('Settings page applies the selected light theme', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'crossword_settings': '{"locale":"en","theme":"system","englishVariant":"us","wordLevel":"primary"}',
+    });
+    final themeModes = <ThemeMode>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsPage(
+          onThemeChanged: themeModes.add,
+          onAccentColorChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 1)),
+    );
+    await tester.pumpAndSettle();
+
+    final appearanceSelector = find
+        .byType(DropdownButtonFormField<String>)
+        .at(1);
+    await tester.tap(appearanceSelector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light').last);
+    await tester.pumpAndSettle();
+
+    expect(themeModes.last, ThemeMode.light);
+  });
+
   testWidgets('Default settings are Chinese and system appearance', (
     tester,
   ) async {
