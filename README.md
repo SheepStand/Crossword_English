@@ -1,3 +1,4 @@
+
 # 填字英语
 
 一个使用生成式填字游戏练习英语词汇的 Flutter 应用。应用内置 7,061 个英语词汇，按小学、初中、高中、大学英语四级（CET4）和大学英语六级（CET6）分类。用户可以使用横向与纵向提示、查看或显示答案、选择美式或英式拼写与发音，并记录学习进度。
@@ -115,9 +116,26 @@ io.github.sheepstand.crossword-english
 
 如需签名或公证，请在 Xcode 中打开 `macos/Runner.xcworkspace`，并为 **Runner** target 配置开发者团队。
 
+## 网页构建
+
+网页构建需要启用 Flutter Web。构建发布版网页：
+
+```sh
+flutter build web --release
+```
+
+构建完成后，可以在本地临时预览：
+
+```sh
+cd build/web
+python3 -m http.server 8000
+```
+
+然后在浏览器中打开 `http://localhost:8000`。
+
 ## 资源与许可
 
-词汇和发音资源位于 `assets/`。公开发布前，请确认词汇数据和所有音频文件的来源许可允许再分发。不得在未确认第三方资源许可的情况下公开发布。
+词汇和发音资源位于 `assets/`。**本项目中的所有单词发音音频均可在无需许可的情况下再分发。**公开发布前，请确认词汇数据的来源许可允许再分发。
 
 - 开发者：代码由 SheepStand 与 Github Copilot 编写，单词读音由 Phonon 模型生成，单词表由 Doubao 生成
 - 许可证：GNU GPLv3
@@ -245,12 +263,29 @@ io.github.sheepstand.crossword-english
 For signing or notarization, open `macos/Runner.xcworkspace` in Xcode and
 configure the development team for the **Runner** target.
 
+## Web build
+
+The web build requires Flutter Web support. Build the release web application:
+
+```sh
+flutter build web --release
+```
+
+To preview the output locally:
+
+```sh
+cd build/web
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000` in a browser.
+
 ## Assets and licensing
 
-The bundled word list and pronunciation audio are under `assets/`. Verify the
-applicable source and redistribution licenses for the vocabulary data and all
-audio files before public distribution. Third-party assets must not be
-published until their licensing permits redistribution.
+The bundled word list and pronunciation audio are under `assets/`. **All word
+pronunciation audio files in this project may be redistributed without
+permission.** Before public distribution, verify that the vocabulary data's
+source license permits redistribution.
 
 - Developers: code by SheepStand and Github Copilot, audio by Phonon, word list by Doubao
 - License: GNU GPLv3
