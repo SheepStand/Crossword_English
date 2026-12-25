@@ -15,6 +15,8 @@ abstract final class AppStorage {
   static const defaultAccentColor = '#2563EB';
   static const defaultShowChinese = false;
 
+  /// Builds a fresh settings map containing every default preference.
+  /// 中文：生成包含全部默认偏好设置的新设置映射。
   static Map<String, dynamic> defaultSettings() => {
     'locale': defaultLocale,
     'theme': defaultTheme,
@@ -25,6 +27,8 @@ abstract final class AppStorage {
     'showChinese': defaultShowChinese,
   };
 
+  /// Reads a JSON object and returns an empty map when it is absent or invalid.
+  /// 中文：读取 JSON 对象；数据不存在或无效时返回空映射。
   static Map<String, dynamic> readJsonMap(
     SharedPreferences preferences,
     String key,
@@ -41,6 +45,8 @@ abstract final class AppStorage {
     return {};
   }
 
+  /// Converts saved correct-answer counts into a bounded source-index map.
+  /// 中文：将保存的答对次数转换为按来源索引存储且上限为三的映射。
   static Map<int, int> readCorrectCounts(SharedPreferences preferences) {
     final saved = readJsonMap(preferences, progressKey);
     final counts = saved['counts'] is Map<String, dynamic>
@@ -56,6 +62,8 @@ abstract final class AppStorage {
     return result;
   }
 
+  /// Reads manually and automatically learned word source indexes.
+  /// 中文：读取手动标记及自动判定为已学会的单词索引。
   static Set<int> readLearnedWords(SharedPreferences preferences) {
     final learned = readJsonMap(preferences, progressKey)['learned'];
     if (learned is! List<dynamic>) return {};
@@ -65,6 +73,8 @@ abstract final class AppStorage {
     };
   }
 
+  /// Persists correct-answer counts and learned-word indexes.
+  /// 中文：保存答对次数和已学会单词索引。
   static Future<bool> writeLearningProgress(
     SharedPreferences preferences,
     Map<int, int> correctCounts,

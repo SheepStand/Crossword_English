@@ -45,11 +45,14 @@ class _WordsPageState extends State<WordsPage> {
 
   @override
   void initState() {
+    // Register search updates and load vocabulary, settings, and progress.
     super.initState();
     _searchController.addListener(_searchChanged);
     _initialize();
   }
 
+  /// Loads vocabulary entries and restores the page's saved configuration.
+  /// 中文：加载词汇条目，并恢复此页面保存的配置。
   Future<void> _initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -121,10 +124,16 @@ class _WordsPageState extends State<WordsPage> {
     }
   }
 
+  /// Rebuilds visible words whenever the search text changes.
+  /// 中文：搜索文本变化时重新筛选并显示可见单词。
   void _searchChanged() => setState(() => _query = _searchController.text);
 
+  /// Selects the appropriate English or Chinese text label.
+  /// 中文：根据界面语言选择英文或中文文本。
   String _t(String english, String chinese) => _isChinese ? chinese : english;
 
+  /// Formats a vocabulary-level label for the selected interface language.
+  /// 中文：根据界面语言格式化词汇级别名称。
   String _levelLabel((String, String) level) {
     if (_isChinese) return level.$2.isNotEmpty ? level.$2 : level.$1;
     return switch (level.$1) {
@@ -137,6 +146,8 @@ class _WordsPageState extends State<WordsPage> {
     };
   }
 
+  /// Saves level or English-variant selection changes.
+  /// 中文：保存词汇级别或英语变体的选择。
   Future<void> _saveSelection({String? level, String? variant}) async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -158,20 +169,28 @@ class _WordsPageState extends State<WordsPage> {
     }
   }
 
+  /// Selects a vocabulary level and persists it.
+  /// 中文：选择词汇级别并将其持久化保存。
   Future<void> _selectLevel(String level) async {
     setState(() => _level = level);
     await _saveSelection(level: level);
   }
 
+  /// Selects American or British English and persists it.
+  /// 中文：选择美式或英式英语，并将其持久化保存。
   Future<void> _selectVariant(String variant) async {
     setState(() => _variant = variant);
     await _saveSelection(variant: variant);
   }
 
+  /// Reports whether a word is manually learned or mastered.
+  /// 中文：判断单词是已手动标记学会还是已掌握。
   bool _isLearned(VocabularyEntry entry) =>
       (_correctCounts[entry.sourceIndex] ?? 0) >= 3 ||
       _learnedWords.contains(entry.sourceIndex);
 
+  /// Reports whether a word has progress but is not yet learned.
+  /// 中文：判断单词已有答题进度，但尚未学会。
   bool _isLearning(VocabularyEntry entry) =>
       !_isLearned(entry) && (_correctCounts[entry.sourceIndex] ?? 0) > 0;
 
@@ -230,6 +249,8 @@ class _WordsPageState extends State<WordsPage> {
     return player;
   }
 
+  /// Toggles a word's manual learned state.
+  /// 中文：切换单词的手动“已学会”状态。
   Future<void> _toggleLearned(VocabularyEntry entry) async {
     final index = entry.sourceIndex;
     if ((_correctCounts[index] ?? 0) >= 3) return;
@@ -271,6 +292,8 @@ class _WordsPageState extends State<WordsPage> {
     });
   }
 
+  /// Plays the selected US or UK pronunciation asset.
+  /// 中文：播放所选美式或英式英语发音文件。
   Future<void> _playAudio(VocabularyEntry entry) async {
     final variant = _variant == 'uk' ? 'uk' : 'us';
     final filename = '${entry.word}.$variant.wav';
@@ -304,6 +327,8 @@ class _WordsPageState extends State<WordsPage> {
     }
   }
 
+  /// Formats an entry's level label for the selected interface language.
+  /// 中文：根据界面语言格式化词条的级别名称。
   String _levelName(VocabularyEntry entry) {
     if (_isChinese) {
       return entry.levelName.isNotEmpty ? entry.levelName : entry.level;
@@ -318,12 +343,18 @@ class _WordsPageState extends State<WordsPage> {
     };
   }
 
+  /// Returns the entry spelling for the selected English variant.
+  /// 中文：根据所选英语变体返回对应拼写。
   String _wordForDisplay(VocabularyEntry entry) =>
       _variant == 'uk' ? entry.ukSpelling : entry.usSpelling;
 
+  /// Returns the entry phonetic text for the selected English variant.
+  /// 中文：根据所选英语变体返回对应音标。
   String _phoneticForDisplay(VocabularyEntry entry) =>
       _variant == 'uk' ? entry.phoneticUk : entry.phoneticUs;
 
+  /// Builds one vocabulary card with meanings, progress, and actions.
+  /// 中文：构建包含释义、学习进度和操作按钮的单词卡片。
   Widget _buildEntryCard(BuildContext context, VocabularyEntry entry) {
     final colors = Theme.of(context).colorScheme;
     final count = _correctCounts[entry.sourceIndex] ?? 0;
@@ -419,6 +450,7 @@ class _WordsPageState extends State<WordsPage> {
 
   @override
   void dispose() {
+    // Release search, audio subscriptions, and audio players.
     _searchController
       ..removeListener(_searchChanged)
       ..dispose();

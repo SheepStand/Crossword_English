@@ -30,6 +30,7 @@ class VocabularyEntry {
   final String meaningZh;
 
   factory VocabularyEntry.fromJson(Map<String, dynamic> json, int sourceIndex) {
+    // Normalizes alternate JSON field names into one vocabulary-entry shape.
     String value(String key) => json[key] is String ? json[key] as String : '';
     return VocabularyEntry(
       sourceIndex: sourceIndex,
@@ -91,10 +92,13 @@ class PlacedWord {
 
   int get length => entry.answer.length;
 
+  /// Returns the board row occupied by a letter in this placed word.
   int rowAt(int index) => row + (direction == WordDirection.down ? index : 0);
 
+  /// Returns the board column occupied by a letter in this placed word.
   int colAt(int index) => col + (direction == WordDirection.across ? index : 0);
 
+  /// Reports whether this placement includes the requested board cell.
   bool contains(int targetRow, int targetCol) {
     for (var index = 0; index < length; index++) {
       if (rowAt(index) == targetRow && colAt(index) == targetCol) return true;
@@ -170,16 +174,19 @@ class CrosswordPuzzle {
       words.where((word) => word.direction == direction).toList()
         ..sort((first, second) => first.number.compareTo(second.number));
 
+  /// Finds the placed across or down word for a board position.
   PlacedWord? wordAt(int row, int col, WordDirection direction) {
     final cell = grid[row][col];
     return direction == WordDirection.across ? cell?.across : cell?.down;
   }
 
+  /// Returns the answer letter if the placed word occupies this board cell.
   String? letterAt(int row, int col, PlacedWord word, int index) {
     if (word.rowAt(index) != row || word.colAt(index) != col) return null;
     return word.entry.answer[index];
   }
 
+  /// Generates a new puzzle while excluding learned and duplicate words.
   static CrosswordPuzzle? generate(
     List<CrosswordWord> wordBank, {
     Map<int, int> correctCounts = const {},
@@ -259,6 +266,7 @@ class CrosswordPuzzle {
     return CrosswordPuzzle._(grid, placed);
   }
 
+  /// Rebuilds a puzzle from validated saved word placements.
   static CrosswordPuzzle? restore(
     List<CrosswordWord> wordBank,
     List<Map<String, dynamic>> savedPlacements,
@@ -303,9 +311,11 @@ class CrosswordPuzzle {
     return CrosswordPuzzle._(grid, placed);
   }
 
+  /// Creates an empty 31x31 board grid.
   static List<List<CrosswordCell?>> _emptyGrid() =>
       List.generate(boardSize, (_) => List.filled(boardSize, null));
 
+  /// Validates a placement and returns its crossing count when valid.
   static int? _placementIsValid(
     List<List<CrosswordCell?>> grid,
     PlacedWord word,
@@ -353,6 +363,7 @@ class CrosswordPuzzle {
     return crossings;
   }
 
+  /// Returns an existing board cell or null when the coordinate is outside the grid.
   static CrosswordCell? _cellAt(
     List<List<CrosswordCell?>> grid,
     int row,
@@ -364,6 +375,7 @@ class CrosswordPuzzle {
     return grid[row][col];
   }
 
+  /// Finds valid crossing placements for an unused vocabulary word.
   static List<_PlacementOption> _findPlacements(
     List<List<CrosswordCell?>> grid,
     List<PlacedWord> placedWords,
@@ -402,6 +414,7 @@ class CrosswordPuzzle {
     return options;
   }
 
+  /// Writes a placed word into the grid and links it to occupied cells.
   static PlacedWord _writePlacement(
     List<List<CrosswordCell?>> grid,
     PlacedWord word,
@@ -419,6 +432,7 @@ class CrosswordPuzzle {
     return word;
   }
 
+  /// Assigns crossword clue numbers to each across/down starting cell.
   static void _assignNumbers(List<List<CrosswordCell?>> grid) {
     var number = 0;
     for (var row = 0; row < boardSize; row++) {

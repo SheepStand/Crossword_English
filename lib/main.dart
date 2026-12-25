@@ -11,6 +11,7 @@ import 'settings_page.dart';
 import 'words_page.dart';
 
 void main() {
+  // Starts the app and mounts the root application widget.
   runApp(const CrosswordApp());
 }
 
@@ -25,11 +26,15 @@ class _CrosswordAppState extends State<CrosswordApp> {
   ThemeMode _themeMode = ThemeMode.system;
   Color _accentColor = const Color(0xFF2563EB);
 
+  /// Updates the app-wide theme mode.
   void _setThemeMode(ThemeMode mode) => setState(() => _themeMode = mode);
+
+  /// Updates the app-wide accent color.
   void _setAccentColor(Color color) => setState(() => _accentColor = color);
 
   @override
   Widget build(BuildContext context) {
+    // Builds the app-wide Material themes and crossword home page.
     return MaterialApp(
       title: 'Crossword English',
       debugShowCheckedModeBanner: false,
@@ -126,6 +131,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
 
   @override
   void initState() {
+    // Registers app-lifecycle exit handling and starts data initialization.
     super.initState();
     _lifecycleListener = AppLifecycleListener(
       onExitRequested: _handleExitRequest,
@@ -133,6 +139,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     _initialize();
   }
 
+  /// Handles desktop app-close requests and asks before abandoning unsaved play.
   Future<AppExitResponse> _handleExitRequest() async {
     if (_approvedToExit) return AppExitResponse.exit;
     if (!await _confirmLeavingGame()) return AppExitResponse.cancel;
@@ -140,6 +147,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return AppExitResponse.exit;
   }
 
+  /// Shows stay, leave, or save choices for an unfinished unsaved puzzle.
   Future<bool> _confirmLeavingGame() async {
     if (!_shouldWarnBeforeLeaving) return true;
     final choice = await showDialog<_LeaveChoice>(
@@ -175,6 +183,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return _saveGame();
   }
 
+  /// Confirms that the player intentionally wants to reveal every answer.
   Future<bool> _confirmShowAnswers() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -201,11 +210,13 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return mounted && confirmed == true;
   }
 
+  /// Starts a new puzzle after confirming that current progress may be discarded.
   Future<void> _startNewPuzzleWithConfirmation() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     setState(_startNewPuzzle);
   }
 
+  /// Loads assets, preferences, learning progress, and an initial puzzle.
   Future<void> _initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -296,21 +307,26 @@ class _CrosswordPageState extends State<CrosswordPage> {
     }
   }
 
+  /// Decodes a persisted JSON object and ignores non-object values.
   Map<String, dynamic> _decodeMap(String? value) {
     if (value == null) return {};
     final decoded = jsonDecode(value);
     return decoded is Map<String, dynamic> ? decoded : {};
   }
 
+  /// Converts a hexadecimal settings string into a Flutter color.
   Color _colorFromHex(String value) =>
       Color(0xFF000000 | int.parse(value.substring(1), radix: 16));
 
+  /// Converts a Flutter color into a six-digit hexadecimal settings string.
   String _colorToHex(Color color) =>
       '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
+  /// Builds the current puzzle word bank from level and English variant.
   List<CrosswordWord> _makeWordBank() =>
       _wordBankFor(level: _level, useUkSpelling: _useUkSpelling);
 
+  /// Disposes and clears all text controllers and focus nodes for cells.
   void _clearCellInputs() {
     for (final controller in _controllers.values) {
       controller.dispose();
@@ -324,6 +340,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     _incorrectCells.clear();
   }
 
+  /// Recreates controllers and focus nodes for every playable puzzle cell.
   void _createCellInputs() {
     _clearCellInputs();
     final puzzle = _puzzle;
@@ -338,8 +355,10 @@ class _CrosswordPageState extends State<CrosswordPage> {
     }
   }
 
+  /// Converts board coordinates into a flat saved-letter index.
   int _cellIndex(int row, int col) => row * CrosswordPuzzle.boardSize + col;
 
+  /// Generates a fresh puzzle and resets current-answer state.
   void _startNewPuzzle() {
     _puzzle = CrosswordPuzzle.generate(
       _wordBank,
@@ -360,6 +379,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     _createCellInputs();
   }
 
+  /// Persists interface, theme, vocabulary, and clue preferences.
   Future<void> _saveSettings({ThemeMode? themeMode, bool? dark}) async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -390,6 +410,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     }
   }
 
+  /// Persists correct-answer and learned-word progress.
   Future<void> _saveProgress() async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -406,8 +427,10 @@ class _CrosswordPageState extends State<CrosswordPage> {
     }
   }
 
+  /// Selects English or Chinese UI text.
   String _t(String english, String chinese) => _isChineseUi ? chinese : english;
 
+  /// Changes vocabulary level after confirming unsaved-progress handling.
   Future<void> _changeLevel(String? level) async {
     if (level == null || level == _level) return;
     if (!await _confirmLeavingGame() || !mounted) return;
@@ -419,17 +442,20 @@ class _CrosswordPageState extends State<CrosswordPage> {
     await _saveSettings();
   }
 
+  /// Toggles Chinese meanings in crossword clues.
   Future<void> _toggleChineseClues(bool value) async {
     setState(() => _showChinese = value);
     await _saveSettings();
   }
 
+  /// Applies and persists a selected Light, Dark, or System theme.
   Future<void> _changeTheme(ThemeMode mode) async {
     widget.onThemeChanged(mode);
     await _saveSettings(themeMode: mode);
     if (mounted) setState(() {});
   }
 
+  /// Opens Settings after unsaved-game confirmation and refreshes preferences afterward.
   Future<void> _openSettings() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     await Navigator.of(context).push<void>(
@@ -443,6 +469,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     await _refreshFromStorage();
   }
 
+  /// Opens the Word List after unsaved-game confirmation and refreshes progress afterward.
   Future<void> _openWordList() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     await Navigator.of(context)
@@ -450,6 +477,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     await _refreshFromStorage();
   }
 
+  /// Reloads settings and learning progress after a secondary page is closed.
   Future<void> _refreshFromStorage() async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -519,6 +547,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     );
   }
 
+  /// Selects across/down word direction when a cell belongs to both words.
   void _selectCell(int row, int col) {
     final puzzle = _puzzle;
     if (puzzle == null) return;
@@ -534,6 +563,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     setState(() {});
   }
 
+  /// Activates a clue word and focuses its first or requested letter.
   void _focusWord(PlacedWord word, {int index = 0}) {
     _activeWord = word;
     final focusNode =
@@ -542,6 +572,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     setState(() {});
   }
 
+  /// Normalizes typed letters, advances focus, and marks the game unsaved.
   void _handleLetterChanged(PlacedWord word, int row, int col, String value) {
     final index = _cellIndex(row, col);
     final letter = value.toUpperCase().replaceAll(RegExp('[^A-Z]'), '');
@@ -573,6 +604,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     setState(() {});
   }
 
+  /// Handles backspace, previous-letter, and arrow-key navigation in a cell.
   KeyEventResult _handleCellKey(
     KeyEvent event,
     int row,
@@ -613,6 +645,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return KeyEventResult.ignored;
   }
 
+  /// Reports whether every letter in a placed word matches its answer.
   bool _isWordCorrect(PlacedWord word) {
     for (var index = 0; index < word.length; index++) {
       if (_letters[_cellIndex(word.rowAt(index), word.colAt(index))] !=
@@ -625,6 +658,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
 
   int get _filledCount => _letters.length;
 
+  /// Checks all placed words, highlights mistakes, and records learning progress.
   void _checkAnswers() {
     final puzzle = _puzzle;
     if (puzzle == null) return;
@@ -671,6 +705,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     if (learnedNow.isNotEmpty) _saveProgress();
   }
 
+  /// Confirms and reveals every answer in the current puzzle.
   Future<void> _showAnswers() async {
     final puzzle = _puzzle;
     if (puzzle == null) return;
@@ -691,6 +726,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     });
   }
 
+  /// Serializes placements and entered letters to device preferences.
   Future<bool> _saveGame() async {
     final puzzle = _puzzle;
     final preferences = _preferences;
@@ -726,6 +762,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return saved;
   }
 
+  /// Restores and validates a saved puzzle, letters, and answer state.
   Future<void> _loadGame() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     final raw = _preferences?.getString(AppStorage.savedGameKey);
@@ -854,6 +891,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     await _saveSettings();
   }
 
+  /// Creates puzzle words from vocabulary entries for a level and spelling variant.
   List<CrosswordWord> _wordBankFor({
     required String level,
     required bool useUkSpelling,
@@ -882,6 +920,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return result;
   }
 
+  /// Shows a localized error after detecting invalid saved-game data.
   void _showInvalidSave() {
     setState(() {
       _status = _t('The saved game is invalid.', '保存的游戏数据无效。');
@@ -889,6 +928,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     });
   }
 
+  /// Chooses a board-cell background for incorrect, selected, or normal state.
   Color _cellFillColor(BuildContext context, int index, bool selected) {
     final colors = Theme.of(context).colorScheme;
     if (_incorrectCells.contains(index)) {
@@ -900,6 +940,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     return _isDark ? const Color(0xFF242A3B) : Colors.white;
   }
 
+  /// Builds one playable or blank crossword grid cell.
   Widget _buildCell(BuildContext context, int row, int col, double cellSize) {
     final cell = _puzzle!.grid[row][col];
     final colors = Theme.of(context).colorScheme;
@@ -995,6 +1036,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     );
   }
 
+  /// Builds the responsive, scrollable crossword board.
   Widget _buildBoard(BuildContext context, CrosswordPuzzle puzzle) {
     final bounds = puzzle.bounds;
     return LayoutBuilder(
@@ -1028,6 +1070,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     );
   }
 
+  /// Builds one numbered Across or Down clue list.
   Widget _buildClueList(
     BuildContext context,
     WordDirection direction,
@@ -1090,6 +1133,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     );
   }
 
+  /// Builds puzzle actions, level, Chinese-clue, and theme controls.
   Widget _buildToolbar(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Wrap(
@@ -1219,6 +1263,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     );
   }
 
+  /// Formats a vocabulary-level label for the selected interface language.
   String _levelName(String key, String fallback) {
     if (!_isChineseUi) {
       return switch (key) {
@@ -1240,6 +1285,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
     };
   }
 
+  /// Builds the responsive board and clue layout for the crossword.
   Widget _buildGameLayout(BuildContext context, CrosswordPuzzle puzzle) {
     final boardCard = _Panel(
       child: Column(
@@ -1305,6 +1351,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
 
   @override
   void dispose() {
+    // Releases controllers, focus nodes, and app-lifecycle listeners.
     _lifecycleListener.dispose();
     _clearCellInputs();
     super.dispose();
@@ -1312,6 +1359,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Builds the main crossword page, header, status, board, and clues.
     final puzzle = _puzzle;
     final colors = Theme.of(context).colorScheme;
     return Title(
@@ -1484,6 +1532,7 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Builds a consistently styled card-like panel.
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1516,6 +1565,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Builds one icon-and-label action button with optional loading state.
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 18),

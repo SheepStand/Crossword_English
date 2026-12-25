@@ -52,10 +52,12 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void initState() {
+    // Load persisted settings and apply the initial appearance.
     super.initState();
     _initialize();
   }
 
+  /// Loads settings and initializes every controls' state.
   Future<void> _initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -135,6 +137,7 @@ class _SettingsPageState extends State<SettingsPage> {
   String _colorToHex(Color color) =>
       '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
+  /// Persists all appearance and vocabulary settings.
   Future<void> _saveSettings() async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -164,6 +167,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// Validates and persists a typed hexadecimal accent color.
   Future<void> _applyAccentColor() async {
     final value = _accentController.text.trim();
     if (!RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) {
@@ -177,6 +181,7 @@ class _SettingsPageState extends State<SettingsPage> {
     await _saveSettings();
   }
 
+  /// Opens the accent-color picker and applies the selected color.
   Future<void> _pickAccentColor() async {
     final color = await showDialog<Color>(
       context: context,
@@ -190,6 +195,7 @@ class _SettingsPageState extends State<SettingsPage> {
     await _applyAccentColor();
   }
 
+  /// Shows a reusable confirmation dialog and returns the user's choice.
   Future<bool> _confirm(String title, String message) async =>
       await showDialog<bool>(
         context: context,
@@ -210,6 +216,7 @@ class _SettingsPageState extends State<SettingsPage> {
       ) ??
       false;
 
+  /// Resets preferences and learning progress while keeping the saved game.
   Future<void> _resetSettings() async {
     final confirmed = await _confirm(
       _t('Reset settings and progress?', '重置设置和学习进度？'),
@@ -246,6 +253,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// Compresses learning progress into compact base64-backed bit fields.
   Map<String, dynamic> _packProgress({
     required int size,
     required Map<int, int> counts,
@@ -268,6 +276,7 @@ class _SettingsPageState extends State<SettingsPage> {
     };
   }
 
+  /// Builds a versioned portable backup containing settings and progress.
   Future<Map<String, dynamic>> _makeBackup() async {
     final preferences = _preferences!;
     final rawWordList = await rootBundle.loadString('assets/word_list.json');
@@ -349,6 +358,7 @@ class _SettingsPageState extends State<SettingsPage> {
     };
   }
 
+  /// Converts legacy saved-game placement data to the current format.
   Map<String, dynamic> _normalizeSavedGame(Map<String, dynamic> game) {
     if (game['words'] is List<dynamic>) return game;
     final placements = game['placements'];
@@ -371,6 +381,7 @@ class _SettingsPageState extends State<SettingsPage> {
     };
   }
 
+  /// Checks whether a saved-game object is structurally valid.
   bool _isValidSavedGame(Object? value) {
     if (value == null) return true;
     if (value is! Map<String, dynamic> ||
@@ -415,6 +426,7 @@ class _SettingsPageState extends State<SettingsPage> {
         );
   }
 
+  /// Validates the complete portable backup format before import.
   bool _isValidBackup(Map<String, dynamic> data) {
     if (data['format'] != 'crossword-html-backup' ||
         data['version'] != 1 ||
@@ -497,6 +509,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return true;
   }
 
+  /// Decodes packed correct-answer counts from a backup.
   Map<int, int> _unpackCounts(Map<String, dynamic> progress, int size) {
     final decoded = base64.decode(progress['counts'] as String);
     return {
@@ -505,6 +518,7 @@ class _SettingsPageState extends State<SettingsPage> {
     };
   }
 
+  /// Decodes packed manually learned word indexes from a backup.
   Set<int> _unpackLearned(Map<String, dynamic> progress, int size) {
     final decoded = base64.decode(progress['learned'] as String);
     return {
@@ -513,6 +527,7 @@ class _SettingsPageState extends State<SettingsPage> {
     };
   }
 
+  /// Exports the complete backup through the platform file picker.
   Future<void> _exportData() async {
     try {
       final data = await _makeBackup();
@@ -555,6 +570,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  /// Selects, validates, and imports a portable backup file.
   Future<void> _importData() async {
     final file = await openFile(
       acceptedTypeGroups: const [
@@ -692,6 +708,7 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
+  /// Displays and records a backup import error.
   void _setImportError(String message) {
     if (!mounted) return;
     setState(() {
@@ -702,10 +719,12 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   void dispose() {
+    // Release the accent-color text editing controller.
     _accentController.dispose();
     super.dispose();
   }
 
+  /// Builds a responsive labeled settings row or stacked field.
   Widget _settingField({required String label, required Widget child}) =>
       LayoutBuilder(
         builder: (context, constraints) {
@@ -742,6 +761,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Builds the localized settings, backup, reset, and about sections.
     final colors = Theme.of(context).colorScheme;
     return Title(
       title: _t('Settings - Crossword English', '设置 - 填字英语'),
@@ -1032,6 +1052,7 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Formats vocabulary-level names for the selected interface language.
   String _levelName(String key, String fallback) {
     if (_isChinese) return fallback;
     return switch (key) {
@@ -1063,6 +1084,7 @@ class _AccentColorPickerState extends State<_AccentColorPicker> {
 
   @override
   void initState() {
+    // Initialize RGB sliders and preview state from the picker color.
     super.initState();
     _color = HSVColor.fromColor(widget.initialColor);
   }
@@ -1070,6 +1092,7 @@ class _AccentColorPickerState extends State<_AccentColorPicker> {
   String get _hexColor =>
       '#${(_color.toColor().toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
+  /// Builds one hue, saturation, or brightness slider for the accent picker.
   Widget _colorSlider({
     required String label,
     required ValueKey<String> key,
