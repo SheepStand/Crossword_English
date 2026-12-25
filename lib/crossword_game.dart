@@ -93,12 +93,15 @@ class PlacedWord {
   int get length => entry.answer.length;
 
   /// Returns the board row occupied by a letter in this placed word.
+  /// 中文：返回此放置单词中指定字母所在的棋盘行。
   int rowAt(int index) => row + (direction == WordDirection.down ? index : 0);
 
   /// Returns the board column occupied by a letter in this placed word.
+  /// 中文：返回此放置单词中指定字母所在的棋盘列。
   int colAt(int index) => col + (direction == WordDirection.across ? index : 0);
 
   /// Reports whether this placement includes the requested board cell.
+  /// 中文：判断此放置单词是否包含指定棋盘格。
   bool contains(int targetRow, int targetCol) {
     for (var index = 0; index < length; index++) {
       if (rowAt(index) == targetRow && colAt(index) == targetCol) return true;
@@ -175,18 +178,21 @@ class CrosswordPuzzle {
         ..sort((first, second) => first.number.compareTo(second.number));
 
   /// Finds the placed across or down word for a board position.
+  /// 中文：查找指定棋盘位置上的横向或纵向单词。
   PlacedWord? wordAt(int row, int col, WordDirection direction) {
     final cell = grid[row][col];
     return direction == WordDirection.across ? cell?.across : cell?.down;
   }
 
   /// Returns the answer letter if the placed word occupies this board cell.
+  /// 中文：如果放置单词占据此棋盘格，则返回对应答案字母。
   String? letterAt(int row, int col, PlacedWord word, int index) {
     if (word.rowAt(index) != row || word.colAt(index) != col) return null;
     return word.entry.answer[index];
   }
 
   /// Generates a new puzzle while excluding learned and duplicate words.
+  /// 中文：生成新填字游戏，同时排除已学会和重复的单词。
   static CrosswordPuzzle? generate(
     List<CrosswordWord> wordBank, {
     Map<int, int> correctCounts = const {},
@@ -267,6 +273,7 @@ class CrosswordPuzzle {
   }
 
   /// Rebuilds a puzzle from validated saved word placements.
+  /// 中文：根据已验证的保存数据重新构建填字游戏。
   static CrosswordPuzzle? restore(
     List<CrosswordWord> wordBank,
     List<Map<String, dynamic>> savedPlacements,
@@ -312,10 +319,12 @@ class CrosswordPuzzle {
   }
 
   /// Creates an empty 31x31 board grid.
+  /// 中文：创建一个空的 31×31 棋盘网格。
   static List<List<CrosswordCell?>> _emptyGrid() =>
       List.generate(boardSize, (_) => List.filled(boardSize, null));
 
   /// Validates a placement and returns its crossing count when valid.
+  /// 中文：验证单词放置，并在有效时返回交叉次数。
   static int? _placementIsValid(
     List<List<CrosswordCell?>> grid,
     PlacedWord word,
@@ -364,6 +373,7 @@ class CrosswordPuzzle {
   }
 
   /// Returns an existing board cell or null when the coordinate is outside the grid.
+  /// 中文：返回指定坐标的棋盘格；坐标越界时返回 null。
   static CrosswordCell? _cellAt(
     List<List<CrosswordCell?>> grid,
     int row,
@@ -376,6 +386,7 @@ class CrosswordPuzzle {
   }
 
   /// Finds valid crossing placements for an unused vocabulary word.
+  /// 中文：为未使用的词汇单词查找有效的交叉放置位置。
   static List<_PlacementOption> _findPlacements(
     List<List<CrosswordCell?>> grid,
     List<PlacedWord> placedWords,
@@ -415,6 +426,7 @@ class CrosswordPuzzle {
   }
 
   /// Writes a placed word into the grid and links it to occupied cells.
+  /// 中文：将单词写入棋盘，并关联所有占用的棋盘格。
   static PlacedWord _writePlacement(
     List<List<CrosswordCell?>> grid,
     PlacedWord word,
@@ -433,6 +445,7 @@ class CrosswordPuzzle {
   }
 
   /// Assigns crossword clue numbers to each across/down starting cell.
+  /// 中文：为每个横向或纵向单词的起始格分配填字提示编号。
   static void _assignNumbers(List<List<CrosswordCell?>> grid) {
     var number = 0;
     for (var row = 0; row < boardSize; row++) {

@@ -27,9 +27,11 @@ class _CrosswordAppState extends State<CrosswordApp> {
   Color _accentColor = const Color(0xFF2563EB);
 
   /// Updates the app-wide theme mode.
+  /// 中文：更新应用全局主题模式。
   void _setThemeMode(ThemeMode mode) => setState(() => _themeMode = mode);
 
   /// Updates the app-wide accent color.
+  /// 中文：更新应用全局主题色。
   void _setAccentColor(Color color) => setState(() => _accentColor = color);
 
   @override
@@ -140,6 +142,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Handles desktop app-close requests and asks before abandoning unsaved play.
+  /// 中文：处理桌面应用关闭请求，并在未保存时询问用户。
   Future<AppExitResponse> _handleExitRequest() async {
     if (_approvedToExit) return AppExitResponse.exit;
     if (!await _confirmLeavingGame()) return AppExitResponse.cancel;
@@ -148,6 +151,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Shows stay, leave, or save choices for an unfinished unsaved puzzle.
+  /// 中文：为未完成且未保存的填字游戏提供留下、离开或保存选项。
   Future<bool> _confirmLeavingGame() async {
     if (!_shouldWarnBeforeLeaving) return true;
     final choice = await showDialog<_LeaveChoice>(
@@ -184,6 +188,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Confirms that the player intentionally wants to reveal every answer.
+  /// 中文：确认玩家确实希望显示全部答案。
   Future<bool> _confirmShowAnswers() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -211,12 +216,14 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Starts a new puzzle after confirming that current progress may be discarded.
+  /// 中文：确认可丢弃当前进度后开始新填字游戏。
   Future<void> _startNewPuzzleWithConfirmation() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     setState(_startNewPuzzle);
   }
 
   /// Loads assets, preferences, learning progress, and an initial puzzle.
+  /// 中文：加载资源、偏好设置、学习进度和初始填字游戏。
   Future<void> _initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -308,6 +315,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Decodes a persisted JSON object and ignores non-object values.
+  /// 中文：解码持久化的 JSON 对象并忽略非对象值。
   Map<String, dynamic> _decodeMap(String? value) {
     if (value == null) return {};
     final decoded = jsonDecode(value);
@@ -315,18 +323,22 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Converts a hexadecimal settings string into a Flutter color.
+  /// 中文：将十六进制设置字符串转换为 Flutter 颜色。
   Color _colorFromHex(String value) =>
       Color(0xFF000000 | int.parse(value.substring(1), radix: 16));
 
   /// Converts a Flutter color into a six-digit hexadecimal settings string.
+  /// 中文：将 Flutter 颜色转换为六位十六进制设置字符串。
   String _colorToHex(Color color) =>
       '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
 
   /// Builds the current puzzle word bank from level and English variant.
+  /// 中文：根据词汇级别和英语变体构建当前谜题词库。
   List<CrosswordWord> _makeWordBank() =>
       _wordBankFor(level: _level, useUkSpelling: _useUkSpelling);
 
   /// Disposes and clears all text controllers and focus nodes for cells.
+  /// 中文：释放并清除棋盘格的文本控制器和焦点节点。
   void _clearCellInputs() {
     for (final controller in _controllers.values) {
       controller.dispose();
@@ -341,6 +353,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Recreates controllers and focus nodes for every playable puzzle cell.
+  /// 中文：为每个可填写的棋盘格重新创建控制器和焦点节点。
   void _createCellInputs() {
     _clearCellInputs();
     final puzzle = _puzzle;
@@ -356,9 +369,11 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Converts board coordinates into a flat saved-letter index.
+  /// 中文：将棋盘行列坐标转换为保存字母所用的一维索引。
   int _cellIndex(int row, int col) => row * CrosswordPuzzle.boardSize + col;
 
   /// Generates a fresh puzzle and resets current-answer state.
+  /// 中文：生成新填字游戏并重置当前答案状态。
   void _startNewPuzzle() {
     _puzzle = CrosswordPuzzle.generate(
       _wordBank,
@@ -380,6 +395,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Persists interface, theme, vocabulary, and clue preferences.
+  /// 中文：保存界面、主题、词汇和提示偏好设置。
   Future<void> _saveSettings({ThemeMode? themeMode, bool? dark}) async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -411,6 +427,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Persists correct-answer and learned-word progress.
+  /// 中文：保存答对次数和已学会单词进度。
   Future<void> _saveProgress() async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -428,9 +445,11 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Selects English or Chinese UI text.
+  /// 中文：选择英文或中文界面文本。
   String _t(String english, String chinese) => _isChineseUi ? chinese : english;
 
   /// Changes vocabulary level after confirming unsaved-progress handling.
+  /// 中文：在处理未保存进度确认后切换词汇级别。
   Future<void> _changeLevel(String? level) async {
     if (level == null || level == _level) return;
     if (!await _confirmLeavingGame() || !mounted) return;
@@ -443,12 +462,14 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Toggles Chinese meanings in crossword clues.
+  /// 中文：切换填字提示中的中文释义。
   Future<void> _toggleChineseClues(bool value) async {
     setState(() => _showChinese = value);
     await _saveSettings();
   }
 
   /// Applies and persists a selected Light, Dark, or System theme.
+  /// 中文：应用并保存浅色、深色或跟随系统主题。
   Future<void> _changeTheme(ThemeMode mode) async {
     widget.onThemeChanged(mode);
     await _saveSettings(themeMode: mode);
@@ -456,6 +477,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Opens Settings after unsaved-game confirmation and refreshes preferences afterward.
+  /// 中文：确认未保存游戏状态后打开设置，并在返回时刷新偏好。
   Future<void> _openSettings() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     await Navigator.of(context).push<void>(
@@ -470,6 +492,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Opens the Word List after unsaved-game confirmation and refreshes progress afterward.
+  /// 中文：确认未保存游戏状态后打开词汇表，并在返回时刷新进度。
   Future<void> _openWordList() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     await Navigator.of(context)
@@ -478,6 +501,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Reloads settings and learning progress after a secondary page is closed.
+  /// 中文：关闭次级页面后重新加载设置和学习进度。
   Future<void> _refreshFromStorage() async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -548,6 +572,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Selects across/down word direction when a cell belongs to both words.
+  /// 中文：当棋盘格同时属于横向和纵向单词时切换单词方向。
   void _selectCell(int row, int col) {
     final puzzle = _puzzle;
     if (puzzle == null) return;
@@ -564,6 +589,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Activates a clue word and focuses its first or requested letter.
+  /// 中文：激活提示单词并聚焦第一个或指定字母。
   void _focusWord(PlacedWord word, {int index = 0}) {
     _activeWord = word;
     final focusNode =
@@ -573,6 +599,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Normalizes typed letters, advances focus, and marks the game unsaved.
+  /// 中文：规范化输入字母、移动焦点，并标记游戏尚未保存。
   void _handleLetterChanged(PlacedWord word, int row, int col, String value) {
     final index = _cellIndex(row, col);
     final letter = value.toUpperCase().replaceAll(RegExp('[^A-Z]'), '');
@@ -605,6 +632,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Handles backspace, previous-letter, and arrow-key navigation in a cell.
+  /// 中文：处理棋盘格中的退格、前一字母和方向键导航。
   KeyEventResult _handleCellKey(
     KeyEvent event,
     int row,
@@ -646,6 +674,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Reports whether every letter in a placed word matches its answer.
+  /// 中文：判断放置单词的每个字母是否与答案一致。
   bool _isWordCorrect(PlacedWord word) {
     for (var index = 0; index < word.length; index++) {
       if (_letters[_cellIndex(word.rowAt(index), word.colAt(index))] !=
@@ -659,6 +688,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   int get _filledCount => _letters.length;
 
   /// Checks all placed words, highlights mistakes, and records learning progress.
+  /// 中文：检查所有放置单词、标出错误并记录学习进度。
   void _checkAnswers() {
     final puzzle = _puzzle;
     if (puzzle == null) return;
@@ -706,6 +736,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Confirms and reveals every answer in the current puzzle.
+  /// 中文：确认并显示当前填字游戏的全部答案。
   Future<void> _showAnswers() async {
     final puzzle = _puzzle;
     if (puzzle == null) return;
@@ -727,6 +758,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Serializes placements and entered letters to device preferences.
+  /// 中文：将单词位置和已输入字母序列化保存到设备偏好。
   Future<bool> _saveGame() async {
     final puzzle = _puzzle;
     final preferences = _preferences;
@@ -763,6 +795,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Restores and validates a saved puzzle, letters, and answer state.
+  /// 中文：恢复并验证保存的填字游戏、字母和答案状态。
   Future<void> _loadGame() async {
     if (!await _confirmLeavingGame() || !mounted) return;
     final raw = _preferences?.getString(AppStorage.savedGameKey);
@@ -892,6 +925,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Creates puzzle words from vocabulary entries for a level and spelling variant.
+  /// 中文：根据词汇级别和拼写变体生成填字游戏单词。
   List<CrosswordWord> _wordBankFor({
     required String level,
     required bool useUkSpelling,
@@ -921,6 +955,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Shows a localized error after detecting invalid saved-game data.
+  /// 中文：检测到保存的游戏数据无效时显示本地化错误。
   void _showInvalidSave() {
     setState(() {
       _status = _t('The saved game is invalid.', '保存的游戏数据无效。');
@@ -929,6 +964,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Chooses a board-cell background for incorrect, selected, or normal state.
+  /// 中文：根据错误、选中或普通状态选择棋盘格背景。
   Color _cellFillColor(BuildContext context, int index, bool selected) {
     final colors = Theme.of(context).colorScheme;
     if (_incorrectCells.contains(index)) {
@@ -941,6 +977,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Builds one playable or blank crossword grid cell.
+  /// 中文：构建一个可填写或空白的填字棋盘格。
   Widget _buildCell(BuildContext context, int row, int col, double cellSize) {
     final cell = _puzzle!.grid[row][col];
     final colors = Theme.of(context).colorScheme;
@@ -1037,6 +1074,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Builds the responsive, scrollable crossword board.
+  /// 中文：构建响应式且可滚动的填字棋盘。
   Widget _buildBoard(BuildContext context, CrosswordPuzzle puzzle) {
     final bounds = puzzle.bounds;
     return LayoutBuilder(
@@ -1071,6 +1109,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Builds one numbered Across or Down clue list.
+  /// 中文：构建带编号的横向或纵向提示列表。
   Widget _buildClueList(
     BuildContext context,
     WordDirection direction,
@@ -1134,6 +1173,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Builds puzzle actions, level, Chinese-clue, and theme controls.
+  /// 中文：构建谜题操作、级别、中文提示和主题控件。
   Widget _buildToolbar(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Wrap(
@@ -1264,6 +1304,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Formats a vocabulary-level label for the selected interface language.
+  /// 中文：根据界面语言格式化词汇级别名称。
   String _levelName(String key, String fallback) {
     if (!_isChineseUi) {
       return switch (key) {
@@ -1286,6 +1327,7 @@ class _CrosswordPageState extends State<CrosswordPage> {
   }
 
   /// Builds the responsive board and clue layout for the crossword.
+  /// 中文：构建填字游戏的响应式棋盘和提示布局。
   Widget _buildGameLayout(BuildContext context, CrosswordPuzzle puzzle) {
     final boardCard = _Panel(
       child: Column(

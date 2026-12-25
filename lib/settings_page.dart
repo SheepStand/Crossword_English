@@ -58,6 +58,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Loads settings and initializes every controls' state.
+  /// 中文：加载设置并初始化所有控件状态。
   Future<void> _initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -138,6 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
       '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   /// Persists all appearance and vocabulary settings.
+  /// 中文：保存全部外观和词汇设置。
   Future<void> _saveSettings() async {
     final preferences = _preferences;
     if (preferences == null) return;
@@ -168,6 +170,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Validates and persists a typed hexadecimal accent color.
+  /// 中文：验证并保存手动输入的十六进制主题色。
   Future<void> _applyAccentColor() async {
     final value = _accentController.text.trim();
     if (!RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) {
@@ -182,6 +185,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Opens the accent-color picker and applies the selected color.
+  /// 中文：打开主题色选择器并应用所选颜色。
   Future<void> _pickAccentColor() async {
     final color = await showDialog<Color>(
       context: context,
@@ -196,6 +200,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Shows a reusable confirmation dialog and returns the user's choice.
+  /// 中文：显示通用确认对话框并返回用户选择。
   Future<bool> _confirm(String title, String message) async =>
       await showDialog<bool>(
         context: context,
@@ -217,6 +222,7 @@ class _SettingsPageState extends State<SettingsPage> {
       false;
 
   /// Resets preferences and learning progress while keeping the saved game.
+  /// 中文：重置偏好设置和学习进度，但保留已保存的游戏。
   Future<void> _resetSettings() async {
     final confirmed = await _confirm(
       _t('Reset settings and progress?', '重置设置和学习进度？'),
@@ -254,6 +260,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Compresses learning progress into compact base64-backed bit fields.
+  /// 中文：将学习进度压缩为紧凑的 Base64 位字段。
   Map<String, dynamic> _packProgress({
     required int size,
     required Map<int, int> counts,
@@ -277,6 +284,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Builds a versioned portable backup containing settings and progress.
+  /// 中文：构建包含设置和进度的版本化便携备份。
   Future<Map<String, dynamic>> _makeBackup() async {
     final preferences = _preferences!;
     final rawWordList = await rootBundle.loadString('assets/word_list.json');
@@ -359,6 +367,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Converts legacy saved-game placement data to the current format.
+  /// 中文：将旧版保存的单词放置数据转换为当前格式。
   Map<String, dynamic> _normalizeSavedGame(Map<String, dynamic> game) {
     if (game['words'] is List<dynamic>) return game;
     final placements = game['placements'];
@@ -382,6 +391,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Checks whether a saved-game object is structurally valid.
+  /// 中文：检查保存的游戏对象结构是否有效。
   bool _isValidSavedGame(Object? value) {
     if (value == null) return true;
     if (value is! Map<String, dynamic> ||
@@ -427,6 +437,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Validates the complete portable backup format before import.
+  /// 中文：导入前验证完整的便携备份格式。
   bool _isValidBackup(Map<String, dynamic> data) {
     if (data['format'] != 'crossword-html-backup' ||
         data['version'] != 1 ||
@@ -510,6 +521,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Decodes packed correct-answer counts from a backup.
+  /// 中文：从备份中解码压缩后的答对次数。
   Map<int, int> _unpackCounts(Map<String, dynamic> progress, int size) {
     final decoded = base64.decode(progress['counts'] as String);
     return {
@@ -519,6 +531,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Decodes packed manually learned word indexes from a backup.
+  /// 中文：从备份中解码压缩后的手动已学会单词索引。
   Set<int> _unpackLearned(Map<String, dynamic> progress, int size) {
     final decoded = base64.decode(progress['learned'] as String);
     return {
@@ -528,6 +541,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Exports the complete backup through the platform file picker.
+  /// 中文：通过平台文件选择器导出完整备份。
   Future<void> _exportData() async {
     try {
       final data = await _makeBackup();
@@ -571,6 +585,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Selects, validates, and imports a portable backup file.
+  /// 中文：选择、验证并导入便携备份文件。
   Future<void> _importData() async {
     final file = await openFile(
       acceptedTypeGroups: const [
@@ -709,6 +724,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Displays and records a backup import error.
+  /// 中文：显示并记录备份导入错误。
   void _setImportError(String message) {
     if (!mounted) return;
     setState(() {
@@ -725,6 +741,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Builds a responsive labeled settings row or stacked field.
+  /// 中文：构建响应式的带标签设置行或纵向字段。
   Widget _settingField({required String label, required Widget child}) =>
       LayoutBuilder(
         builder: (context, constraints) {
@@ -1053,6 +1070,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   /// Formats vocabulary-level names for the selected interface language.
+  /// 中文：根据界面语言格式化词汇级别名称。
   String _levelName(String key, String fallback) {
     if (_isChinese) return fallback;
     return switch (key) {
@@ -1093,6 +1111,7 @@ class _AccentColorPickerState extends State<_AccentColorPicker> {
       '#${(_color.toColor().toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
   /// Builds one hue, saturation, or brightness slider for the accent picker.
+  /// 中文：为主题色选择器构建色相、饱和度或亮度滑块。
   Widget _colorSlider({
     required String label,
     required ValueKey<String> key,
